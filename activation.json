@@ -1,0 +1,46 @@
+{
+  "enabled": true,
+  "description": "Local simulation (dt-sdk run). Points at the mock SWIS server in tests/mock_swis.py",
+  "version": "1.0.0",
+  "activationContext": "REMOTE",
+  "featureSets": ["nodes", "interfaces", "volumes", "applications", "alerts"],
+  "pythonRemote": {
+    "endpoints": [
+      {
+        "enabled": true,
+        "name": "orion-lab",
+        "host": "http://127.0.0.1",
+        "port": 17774,
+        "user": "dynatrace-ro",
+        "password": "{{swisPassword}}",
+        "verifySsl": false,
+        "timeoutSeconds": 30,
+        "webConsoleUrl": "https://orion.example.com"
+      }
+    ],
+    "polling": {"metricsIntervalMinutes": 1, "logsIntervalSeconds": 30, "pageSize": 2},
+    "filters": {"nodeFilter": "", "nodeCustomProperties": ["City"]},
+    "logs": {
+      "alerts": true,
+      "alertsSendExisting": true,
+      "alertsSendAcknowledgements": true,
+      "alertsSendResets": true,
+      "events": true,
+      "syslog": true,
+      "traps": true,
+      "maxRecordsPerPoll": 1000,
+      "useSourceTimestamp": true
+    },
+    "customQueries": [
+      {
+        "enabled": true,
+        "name": "node_cpu_count",
+        "swql": "SELECT n.Caption AS Caption, n.CPUCount AS CPUCount FROM Orion.Nodes n",
+        "outputType": "METRIC",
+        "intervalMinutes": 1,
+        "valueColumns": "CPUCount",
+        "dimensionColumns": "Caption"
+      }
+    ]
+  }
+}

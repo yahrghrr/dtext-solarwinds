@@ -1,0 +1,690 @@
+{
+  "types": {
+    "dynatrace.datasource.python:solarwinds_orion-endpoint": {
+      "type": "object",
+      "displayName": "SolarWinds server",
+      "summaryPattern": "{name} ({host}:{port})",
+      "properties": {
+        "enabled": {
+          "displayName": "Enabled",
+          "description": "Poll this SolarWinds server.",
+          "type": "boolean",
+          "nullable": false,
+          "default": true
+        },
+        "name": {
+          "displayName": "Name",
+          "description": "Friendly name, sent as dimension/attribute 'solarwinds.server' on all data.",
+          "type": "text",
+          "nullable": false,
+          "default": "SolarWinds",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          ]
+        },
+        "host": {
+          "displayName": "Host",
+          "description": "Host name or IP of the SolarWinds main polling engine (or an additional web server) running the SolarWinds Information Service. e.g. orion.example.com",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          ]
+        },
+        "port": {
+          "displayName": "SWIS port",
+          "description": "SolarWinds Information Service REST port.",
+          "type": "integer",
+          "nullable": false,
+          "default": 17774,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          ]
+        },
+        "user": {
+          "displayName": "User",
+          "description": "SolarWinds Platform (Orion) web console account. A read-only account is sufficient. AD accounts use DOMAIN\\\\user.",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 255
+            }
+          ]
+        },
+        "password": {
+          "displayName": "Password",
+          "description": "",
+          "type": "secret",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          ]
+        },
+        "verifySsl": {
+          "displayName": "Verify TLS certificate",
+          "description": "SWIS uses a self-signed certificate by default. Enable only if the certificate is trusted by the ActiveGate.",
+          "type": "boolean",
+          "nullable": false,
+          "default": false
+        },
+        "timeoutSeconds": {
+          "displayName": "Request timeout (s)",
+          "description": "Timeout for a single SWQL query.",
+          "type": "integer",
+          "nullable": false,
+          "default": 60,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 5,
+              "maximum": 600
+            }
+          ]
+        },
+        "webConsoleUrl": {
+          "displayName": "Web console URL (optional)",
+          "description": "e.g. https://orion.example.com - used to turn relative alert links into absolute ones.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          ]
+        }
+      }
+    },
+    "dynatrace.datasource.python:solarwinds_orion-polling": {
+      "type": "object",
+      "displayName": "Polling",
+      "summaryPattern": "Polling",
+      "properties": {
+        "metricsIntervalMinutes": {
+          "displayName": "Metrics interval (minutes)",
+          "description": "How often metric feature sets are polled. SolarWinds itself polls statistics every 10 min / status every 2 min by default.",
+          "type": "integer",
+          "nullable": false,
+          "default": 1,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 60
+            }
+          ]
+        },
+        "logsIntervalSeconds": {
+          "displayName": "Logs interval (seconds)",
+          "description": "How often alerts/events/syslog/traps are checked for new records.",
+          "type": "integer",
+          "nullable": false,
+          "default": 60,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 30,
+              "maximum": 3600
+            }
+          ]
+        },
+        "pageSize": {
+          "displayName": "Page size",
+          "description": "Rows fetched per SWQL page for large entity tables (nodes, interfaces, volumes).",
+          "type": "integer",
+          "nullable": false,
+          "default": 5000,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 100,
+              "maximum": 50000
+            }
+          ]
+        }
+      }
+    },
+    "dynatrace.datasource.python:solarwinds_orion-filters": {
+      "type": "object",
+      "displayName": "Filters",
+      "summaryPattern": "Filters",
+      "properties": {
+        "nodeFilter": {
+          "displayName": "Node filter (SWQL)",
+          "description": "Optional SWQL WHERE condition on Orion.Nodes. Only these nodes (and their interfaces, volumes, applications) are reported. e.g. Vendor = 'Cisco' AND CustomProperties.Environment = 'Production'",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ],
+          "subType": "multiline"
+        },
+        "nodeCustomProperties": {
+          "displayName": "Node custom properties as dimensions",
+          "description": "Names of SolarWinds node custom properties (e.g. City, Department) to add as dimensions 'solarwinds.node.cp.<name>'.",
+          "type": "list",
+          "nullable": false,
+          "minItems": 0,
+          "maxItems": 20,
+          "items": {
+            "type": "text",
+            "constraints": [
+              {
+                "type": "LENGTH",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "PATTERN",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "customMessage": "Letters, digits and underscores only"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "dynatrace.datasource.python:solarwinds_orion-logs": {
+      "type": "object",
+      "displayName": "Logs",
+      "summaryPattern": "Logs",
+      "properties": {
+        "alerts": {
+          "displayName": "Forward alerts",
+          "description": "Send a log record when a SolarWinds alert triggers (Orion.AlertActive).",
+          "type": "boolean",
+          "nullable": false,
+          "default": true
+        },
+        "alertsSendExisting": {
+          "displayName": "Send alerts already active at start-up",
+          "description": "If disabled, only alerts that trigger after the extension starts are sent.",
+          "type": "boolean",
+          "nullable": false,
+          "default": false,
+          "precondition": {
+            "type": "EQUALS",
+            "property": "alerts",
+            "expectedValue": true
+          }
+        },
+        "alertsSendAcknowledgements": {
+          "displayName": "Send acknowledgements",
+          "description": "Send a log record when an active alert gets acknowledged.",
+          "type": "boolean",
+          "nullable": false,
+          "default": true,
+          "precondition": {
+            "type": "EQUALS",
+            "property": "alerts",
+            "expectedValue": true
+          }
+        },
+        "alertsSendResets": {
+          "displayName": "Send resets",
+          "description": "Send a log record when an alert is no longer active.",
+          "type": "boolean",
+          "nullable": false,
+          "default": true,
+          "precondition": {
+            "type": "EQUALS",
+            "property": "alerts",
+            "expectedValue": true
+          }
+        },
+        "alertsFilter": {
+          "displayName": "Alert filter (SWQL)",
+          "description": "Optional SWQL condition. Aliases: aa = Orion.AlertActive, ao = Orion.AlertObjects, ac = Orion.AlertConfigurations. e.g. ac.Severity IN (2, 3)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ],
+          "subType": "multiline",
+          "precondition": {
+            "type": "EQUALS",
+            "property": "alerts",
+            "expectedValue": true
+          }
+        },
+        "events": {
+          "displayName": "Forward events",
+          "description": "Send the SolarWinds event log (Orion.Events: node down/up, interface changes, ...).",
+          "type": "boolean",
+          "nullable": false,
+          "default": false
+        },
+        "eventsFilter": {
+          "displayName": "Event filter (SWQL)",
+          "description": "Optional SWQL condition. Aliases: e = Orion.Events, et = Orion.EventTypes, n = Orion.Nodes. e.g. e.EventType IN (1, 5, 10)",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ],
+          "subType": "multiline",
+          "precondition": {
+            "type": "EQUALS",
+            "property": "events",
+            "expectedValue": true
+          }
+        },
+        "syslog": {
+          "displayName": "Forward syslog",
+          "description": "Send syslog messages stored by SolarWinds (Orion.SysLog, legacy Syslog Viewer). For Log Analyzer (Orion.OLM.LogEntry) use a custom query.",
+          "type": "boolean",
+          "nullable": false,
+          "default": false
+        },
+        "syslogFilter": {
+          "displayName": "Syslog filter (SWQL)",
+          "description": "Optional SWQL condition. Alias: s = Orion.SysLog. e.g. s.SysLogSeverity <= 4",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ],
+          "subType": "multiline",
+          "precondition": {
+            "type": "EQUALS",
+            "property": "syslog",
+            "expectedValue": true
+          }
+        },
+        "traps": {
+          "displayName": "Forward SNMP traps",
+          "description": "Send SNMP traps stored by SolarWinds (Orion.Traps + Orion.TrapVarbinds).",
+          "type": "boolean",
+          "nullable": false,
+          "default": false
+        },
+        "trapsFilter": {
+          "displayName": "Trap filter (SWQL)",
+          "description": "Optional SWQL condition. Alias: t = Orion.Traps.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          ],
+          "subType": "multiline",
+          "precondition": {
+            "type": "EQUALS",
+            "property": "traps",
+            "expectedValue": true
+          }
+        },
+        "maxRecordsPerPoll": {
+          "displayName": "Max records per poll",
+          "description": "Upper bound of records read per stream and poll; the rest is read on the next poll.",
+          "type": "integer",
+          "nullable": false,
+          "default": 1000,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          ]
+        },
+        "useSourceTimestamp": {
+          "displayName": "Use SolarWinds timestamps",
+          "description": "Use the record time from SolarWinds (assumed UTC when SWIS returns no offset). If disabled, the ingest time is used.",
+          "type": "boolean",
+          "nullable": false,
+          "default": true
+        }
+      }
+    },
+    "dynatrace.datasource.python:solarwinds_orion-customquery": {
+      "type": "object",
+      "displayName": "Custom SWQL query",
+      "summaryPattern": "{name} ({outputType}, every {intervalMinutes} min)",
+      "properties": {
+        "enabled": {
+          "displayName": "Enabled",
+          "description": "",
+          "type": "boolean",
+          "nullable": false,
+          "default": true
+        },
+        "name": {
+          "displayName": "Name",
+          "description": "Unique name. Sent as dimension/attribute 'solarwinds.query'.",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          ]
+        },
+        "swql": {
+          "displayName": "SWQL query",
+          "description": "Any read-only SWQL query. Test it first in SWQL Studio (Orion SDK). e.g. SELECT n.Caption, n.CPUCount FROM Orion.Nodes n",
+          "type": "text",
+          "nullable": false,
+          "default": "",
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 10000
+            }
+          ],
+          "subType": "multiline"
+        },
+        "outputType": {
+          "displayName": "Send as",
+          "type": {
+            "$ref": "#/enums/OutputType"
+          },
+          "nullable": false,
+          "default": "METRIC"
+        },
+        "intervalMinutes": {
+          "displayName": "Interval (minutes)",
+          "description": "",
+          "type": "integer",
+          "nullable": false,
+          "default": 5,
+          "constraints": [
+            {
+              "type": "RANGE",
+              "minimum": 1,
+              "maximum": 1440
+            }
+          ]
+        },
+        "valueColumns": {
+          "displayName": "Value columns",
+          "description": "Comma separated numeric columns. Each becomes metric <prefix>.<column>.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "METRIC"
+          }
+        },
+        "dimensionColumns": {
+          "displayName": "Dimension columns",
+          "description": "Comma separated columns used as dimensions.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "METRIC"
+          }
+        },
+        "metricKeyPrefix": {
+          "displayName": "Metric key prefix",
+          "description": "Default: solarwinds.custom.<name>",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "METRIC"
+          }
+        },
+        "contentColumn": {
+          "displayName": "Content column",
+          "description": "Column used as log message. Default: the whole row as JSON. All other columns become attributes solarwinds.<column>.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "LOG"
+          }
+        },
+        "timestampColumn": {
+          "displayName": "Timestamp column",
+          "description": "Optional column holding the record time.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "LOG"
+          }
+        },
+        "idColumn": {
+          "displayName": "Incremental ID column",
+          "description": "Optional increasing ID column. When set, the query must contain '> @lastId' (e.g. WHERE l.LogEntryID > @lastId) and only new rows are sent.",
+          "type": "text",
+          "nullable": true,
+          "constraints": [
+            {
+              "type": "LENGTH",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ],
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "LOG"
+          }
+        },
+        "logLevel": {
+          "displayName": "Log level",
+          "type": {
+            "$ref": "#/enums/LogLevel"
+          },
+          "nullable": false,
+          "default": "INFO",
+          "precondition": {
+            "type": "EQUALS",
+            "property": "outputType",
+            "expectedValue": "LOG"
+          }
+        }
+      }
+    },
+    "pythonRemote": {
+      "type": "object",
+      "properties": {
+        "endpoints": {
+          "displayName": "SolarWinds servers",
+          "type": "list",
+          "items": {
+            "type": {
+              "$ref": "#/types/dynatrace.datasource.python:solarwinds_orion-endpoint"
+            }
+          },
+          "nullable": false,
+          "minItems": 1,
+          "maxItems": 50,
+          "metaData": {
+            "addItemButton": "Add SolarWinds server"
+          }
+        },
+        "polling": {
+          "displayName": "Polling",
+          "description": "",
+          "type": {
+            "$ref": "#/types/dynatrace.datasource.python:solarwinds_orion-polling"
+          },
+          "nullable": false
+        },
+        "filters": {
+          "displayName": "Filters",
+          "description": "Limit and enrich the built-in metric feature sets.",
+          "type": {
+            "$ref": "#/types/dynatrace.datasource.python:solarwinds_orion-filters"
+          },
+          "nullable": false
+        },
+        "logs": {
+          "displayName": "Logs",
+          "description": "SolarWinds data forwarded to Dynatrace Log Monitoring.",
+          "type": {
+            "$ref": "#/types/dynatrace.datasource.python:solarwinds_orion-logs"
+          },
+          "nullable": false
+        },
+        "customQueries": {
+          "displayName": "Custom SWQL queries",
+          "description": "Pull any other SolarWinds data (UDT, IPAM, NCM, VNQM, SRM, Log Analyzer, custom pollers ...) as metrics or logs.",
+          "type": "list",
+          "items": {
+            "type": {
+              "$ref": "#/types/dynatrace.datasource.python:solarwinds_orion-customquery"
+            }
+          },
+          "nullable": false,
+          "minItems": 0,
+          "maxItems": 50,
+          "metaData": {
+            "addItemButton": "Add query"
+          }
+        }
+      }
+    }
+  },
+  "enums": {
+    "OutputType": {
+      "displayName": "Output type",
+      "description": "",
+      "documentation": "",
+      "type": "enum",
+      "items": [
+        {
+          "value": "METRIC",
+          "displayName": "Metrics"
+        },
+        {
+          "value": "LOG",
+          "displayName": "Logs"
+        }
+      ]
+    },
+    "LogLevel": {
+      "displayName": "Log level",
+      "description": "",
+      "documentation": "",
+      "type": "enum",
+      "items": [
+        {
+          "value": "INFO",
+          "displayName": "INFO"
+        },
+        {
+          "value": "WARN",
+          "displayName": "WARN"
+        },
+        {
+          "value": "ERROR",
+          "displayName": "ERROR"
+        },
+        {
+          "value": "DEBUG",
+          "displayName": "DEBUG"
+        }
+      ]
+    }
+  },
+  "dynatrace": "1",
+  "description": "SolarWinds Platform (Orion) monitoring configuration",
+  "schemaId": "python-extension.activation",
+  "displayName": "SolarWinds Platform (Orion) configuration",
+  "ownerProductManagement": "dynatrace",
+  "ownerDevelopment": "dynatrace",
+  "maturity": "GENERAL_AVAILABILITY",
+  "allowedScopes": [
+    "tenant"
+  ],
+  "multiObject": false,
+  "properties": {
+    "pythonRemote": {
+      "displayName": "Python Remote Extension",
+      "type": {
+        "$ref": "#/types/pythonRemote"
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+name: custom:solarwinds-orion
+version: 1.0.0
+minDynatraceVersion: "1.285"
+author:
+  name: "SolarWinds integration"
+
+python:
+  runtime:
+    module: solarwinds_orion
+    version:
+      min: "3.10"
+
+  # Remote-only: the extension runs on an Environment ActiveGate group (SaaS or Managed) and
+  # polls the SolarWinds Information Service (SWIS) API over HTTPS (TCP 17774).
+  activation:
+    remote:
+      path: activationSchema.json
+
+  # Feature sets are shown as checkboxes in the monitoring configuration UI.
+  # Only the SWQL queries of the selected feature sets are executed.
+  featureSets:
+    - featureSet: nodes
+      metrics:
+        - key: solarwinds.node.status
+        - key: solarwinds.node.up
+        - key: solarwinds.node.cpu_load
+        - key: solarwinds.node.memory_used
+        - key: solarwinds.node.response_time
+        - key: solarwinds.node.packet_loss
+    - featureSet: interfaces
+      metrics:
+        - key: solarwinds.interface.status
+        - key: solarwinds.interface.up
+        - key: solarwinds.interface.in_bps
+        - key: solarwinds.interface.out_bps
+        - key: solarwinds.interface.in_utilization
+        - key: solarwinds.interface.out_utilization
+        - key: solarwinds.interface.in_errors_today
+        - key: solarwinds.interface.out_errors_today
+        - key: solarwinds.interface.in_discards_today
+        - key: solarwinds.interface.out_discards_today
+    - featureSet: volumes
+      metrics:
+        - key: solarwinds.volume.status
+        - key: solarwinds.volume.up
+        - key: solarwinds.volume.used_percent
+        - key: solarwinds.volume.used_bytes
+        - key: solarwinds.volume.size_bytes
+    - featureSet: applications
+      metrics:
+        - key: solarwinds.application.status
+        - key: solarwinds.application.up
+    - featureSet: alerts
+      metrics:
+        - key: solarwinds.alerts.active
+
+metrics:
+  # --- self monitoring (always on) ---
+  - key: solarwinds.server.reachable
+    metadata:
+      displayName: SolarWinds server reachable
+      description: 1 if the SWIS API answered the last metric poll, 0 otherwise.
+      unit: Unspecified
+  - key: solarwinds.server.poll_duration
+    metadata:
+      displayName: SolarWinds poll duration
+      description: Time spent polling all selected metric feature sets from one SolarWinds server.
+      unit: Second
+
+  # --- nodes ---
+  - key: solarwinds.node.status
+    metadata:
+      displayName: SolarWinds node status code
+      description: SolarWinds status code (1=Up, 2=Down, 3=Warning, 14=Critical, 12=Unreachable, ...). Dimension solarwinds.status holds the name.
+      unit: Unspecified
+  - key: solarwinds.node.up
+    metadata:
+      displayName: SolarWinds node availability
+      description: 1 if the node is up (Up/Warning/Critical), 0 if down or unreachable. Not reported for unmanaged/unknown nodes.
+      unit: Unspecified
+  - key: solarwinds.node.cpu_load
+    metadata:
+      displayName: SolarWinds node CPU load
+      unit: Percent
+  - key: solarwinds.node.memory_used
+    metadata:
+      displayName: SolarWinds node memory used
+      unit: Percent
+  - key: solarwinds.node.response_time
+    metadata:
+      displayName: SolarWinds node response time
+      unit: MilliSecond
+  - key: solarwinds.node.packet_loss
+    metadata:
+      displayName: SolarWinds node packet loss
+      unit: Percent
+
+  # --- interfaces (NPM) ---
+  - key: solarwinds.interface.status
+    metadata:
+      displayName: SolarWinds interface status code
+      unit: Unspecified
+  - key: solarwinds.interface.up
+    metadata:
+      displayName: SolarWinds interface availability
+      unit: Unspecified
+  - key: solarwinds.interface.in_bps
+    metadata:
+      displayName: SolarWinds interface inbound traffic
+      unit: BitPerSecond
+  - key: solarwinds.interface.out_bps
+    metadata:
+      displayName: SolarWinds interface outbound traffic
+      unit: BitPerSecond
+  - key: solarwinds.interface.in_utilization
+    metadata:
+      displayName: SolarWinds interface inbound utilization
+      unit: Percent
+  - key: solarwinds.interface.out_utilization
+    metadata:
+      displayName: SolarWinds interface outbound utilization
+      unit: Percent
+  - key: solarwinds.interface.in_errors_today
+    metadata:
+      displayName: SolarWinds interface inbound errors today
+      unit: Count
+  - key: solarwinds.interface.out_errors_today
+    metadata:
+      displayName: SolarWinds interface outbound errors today
+      unit: Count
+  - key: solarwinds.interface.in_discards_today
+    metadata:
+      displayName: SolarWinds interface inbound discards today
+      unit: Count
+  - key: solarwinds.interface.out_discards_today
+    metadata:
+      displayName: SolarWinds interface outbound discards today
+      unit: Count
+
+  # --- volumes ---
+  - key: solarwinds.volume.status
+    metadata:
+      displayName: SolarWinds volume status code
+      unit: Unspecified
+  - key: solarwinds.volume.up
+    metadata:
+      displayName: SolarWinds volume availability
+      unit: Unspecified
+  - key: solarwinds.volume.used_percent
+    metadata:
+      displayName: SolarWinds volume used
+      unit: Percent
+  - key: solarwinds.volume.used_bytes
+    metadata:
+      displayName: SolarWinds volume space used
+      unit: Byte
+  - key: solarwinds.volume.size_bytes
+    metadata:
+      displayName: SolarWinds volume size
+      unit: Byte
+
+  # --- SAM applications ---
+  - key: solarwinds.application.status
+    metadata:
+      displayName: SolarWinds application status code
+      unit: Unspecified
+  - key: solarwinds.application.up
+    metadata:
+      displayName: SolarWinds application availability
+      unit: Unspecified
+
+  # --- alerts ---
+  - key: solarwinds.alerts.active
+    metadata:
+      displayName: SolarWinds active alerts
+      description: Number of currently active SolarWinds alerts, split by severity.
+      unit: Count
