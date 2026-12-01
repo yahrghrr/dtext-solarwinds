@@ -2,6 +2,8 @@
 
 A Dynatrace **Extensions 2.0 (Python)** extension that runs on an **Environment ActiveGate** and works with **Dynatrace SaaS and Dynatrace Managed**. It polls the SolarWinds Platform (Orion: NPM, SAM, …) through the **SolarWinds Information Service (SWIS) REST API** using SWQL. Results go to Dynatrace as **metrics** and **logs**. What to collect is chosen in the standard Dynatrace monitoring configuration UI.
 
+**New here? Follow the step-by-step [Setup guide](docs/SETUP_GUIDE.md).**
+
 See [docs/RESEARCH.md](docs/RESEARCH.md) for how SolarWinds data can be accessed (API, SWQL, alternatives) and why this design was chosen.
 
 ```
@@ -150,6 +152,7 @@ solarwinds_orion/metrics.py     built-in metric queries (feature sets)
 solarwinds_orion/logs.py        alerts / events / syslog / traps log streams
 solarwinds_orion/custom.py      user-defined SWQL queries
 tests/                          unit tests + mock SWIS server
+docs/SETUP_GUIDE.md             step-by-step setup guide
 docs/RESEARCH.md                research and design notes
 ```
 
